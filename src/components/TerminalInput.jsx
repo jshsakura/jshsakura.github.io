@@ -71,7 +71,7 @@ function useIsMobile() {
   return isMobile
 }
 
-function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, isFocusRequested }) {
+function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, isActive = true, isFocusRequested }) {
   const [input, setInput] = useState('')
   const [prevLength, setPrevLength] = useState(0)
   const [cursorPos, setCursorPos] = useState(0)
@@ -79,9 +79,9 @@ function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, is
   const isMobile = useIsMobile()
 
   useEffect(() => {
-    if (isCoarsePointer()) return
+    if (!isActive || isCoarsePointer()) return
     inputRef.current?.focus()
-  }, [isFocusRequested])
+  }, [isFocusRequested, isActive])
 
   // Mobile: scroll input into view when soft keyboard opens
   useEffect(() => {
@@ -217,7 +217,7 @@ function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, is
   return (
     <div
       className="flex items-center shrink-0"
-      style={{ padding: isMobile ? '10px 8px' : '12px 10px', borderTop: `1px solid ${theme.border}` }}
+      style={{ padding: isMobile ? '10px 12px 12px' : '12px 15px 14px' }}
       onClick={() => inputRef.current?.focus()}
     >
       <PowerlinePrompt theme={theme} compact={isMobile} />

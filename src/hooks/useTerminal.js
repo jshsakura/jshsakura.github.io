@@ -5,12 +5,13 @@ import { uiStrings } from '../i18n/strings'
 
 const VISIBLE_COMMANDS = commandList.map(c => c.cmd.split(' ')[0])
 const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini']
+const TAB_ACTIONS = ['new', 'close', 'next', 'prev']
 const ALL_COMMANDS = [...new Set([...VISIBLE_COMMANDS, ...HIDDEN_COMMANDS])]
 
 let outputId = 0
 const nextId = () => ++outputId
 
-export default function useTerminal({ theme, setThemeName, themes }) {
+export default function useTerminal({ theme, setThemeName, themes, onTabAction }) {
   const [outputs, setOutputs] = useState([])
   const [historyList, setHistoryList] = useState([])
   const [showRickroll, setShowRickroll] = useState(false)
@@ -109,6 +110,22 @@ export default function useTerminal({ theme, setThemeName, themes }) {
             addOutput('error', uiStrings[lang].lang.invalid(args))
           }
         }
+        break
+      }
+
+      case 'tab': {
+        const action = args.toLowerCase()
+        if (TAB_ACTIONS.includes(action)) onTabAction?.(action)
+        else addOutput('system', [
+          'usage: tab [new|close|next|prev]',
+          '',
+          'prefix ctrl+b, then:',
+          '  c      new tab            x      close tab',
+          '  n / p  next / previous    1-9    jump to tab',
+          '  b      toggle sidebar     ?      this list',
+          '',
+          'also: Alt+T new, Alt+W close, Alt+1..9 jump',
+        ].join('\n'))
         break
       }
 
@@ -911,7 +928,7 @@ export default function useTerminal({ theme, setThemeName, themes }) {
       default:
         addOutput('error', `command not found: ${cmd}. Type 'help' for available commands.`)
     }
-  }, [addOutput, theme, setThemeName, themes, historyList, triggerRickroll, lang, setLang])
+  }, [addOutput, theme, setThemeName, themes, historyList, triggerRickroll, lang, setLang, onTabAction])
 
   const navigateHistory = useCallback((direction) => {
     if (historyList.length === 0) return null
