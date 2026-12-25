@@ -2,16 +2,21 @@ import { useState, useCallback, useRef } from 'react'
 import { resumeData, commands as commandList } from '../data/resume'
 import { useLanguage } from '../i18n/useLanguage'
 import { uiStrings } from '../i18n/strings'
+import { secretOf, recordSecret, unlockLine } from '../data/secrets'
+import { runSecretCommand, SECRET_COMMANDS } from '../data/secretCommands'
 
 const VISIBLE_COMMANDS = commandList.map(c => c.cmd.split(' ')[0])
-const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini']
+const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini', ...SECRET_COMMANDS]
 const TAB_ACTIONS = ['new', 'close', 'next', 'prev']
 const ALL_COMMANDS = [...new Set([...VISIBLE_COMMANDS, ...HIDDEN_COMMANDS])]
+
+// The "secret found" note comes after the command's own first lines.
+const UNLOCK_NOTE_MS = 400
 
 let outputId = 0
 const nextId = () => ++outputId
 
-export default function useTerminal({ theme, setThemeName, themes, onTabAction }) {
+export default function useTerminal({ theme, setThemeName, themes, onTabAction, onEffect }) {
   const [outputs, setOutputs] = useState([])
   const [historyList, setHistoryList] = useState([])
   const [showRickroll, setShowRickroll] = useState(false)
@@ -38,6 +43,10 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction }
     const parts = trimmed.split(/\s+/)
     const cmd = parts[0].toLowerCase()
     const args = parts.slice(1).join(' ')
+
+    const foundCount = recordSecret(secretOf(trimmed))
+    if (foundCount) setTimeout(() => addOutput('system', unlockLine(foundCount, lang)), UNLOCK_NOTE_MS)
+    if (runSecretCommand(cmd, { lang, addOutput, onEffect })) return
 
     switch (cmd) {
       case 'help':
@@ -928,7 +937,7 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction }
       default:
         addOutput('error', `command not found: ${cmd}. Type 'help' for available commands.`)
     }
-  }, [addOutput, theme, setThemeName, themes, historyList, triggerRickroll, lang, setLang, onTabAction])
+  }, [addOutput, theme, setThemeName, themes, historyList, triggerRickroll, lang, setLang, onTabAction, onEffect])
 
   const navigateHistory = useCallback((direction) => {
     if (historyList.length === 0) return null

@@ -12,6 +12,7 @@ import Lang from './commands/Lang'
 import { themes as themeMap } from '../data/resume'
 
 const MatrixRain = lazy(() => import('./commands/MatrixRain'))
+const Snake = lazy(() => import('./commands/Snake'))
 const HackSequence = lazy(() => import('./commands/HackSequence'))
 const SudoRm = lazy(() => import('./commands/EasterEggs').then(m => ({ default: m.SudoRm })))
 const EasterProfile = lazy(() => import('./commands/EasterEggs').then(m => ({ default: m.EasterProfile })))
@@ -36,7 +37,7 @@ function PowerlinePromptStatic({ theme }) {
                 color: seg.fg,
                 padding: '0 6px',
                 whiteSpace: 'nowrap',
-                fontSize: '12px',
+                fontSize: '13px',
               }}
             >
               {seg.text}
@@ -45,7 +46,7 @@ function PowerlinePromptStatic({ theme }) {
               color: seg.bg,
               ...(i < segments.length - 1 ? { backgroundColor: nextBg } : {}),
               fontFamily: "'JetBrains Mono NF', monospace",
-              fontSize: '12px',
+              fontSize: '13px',
               display: 'flex',
               alignItems: 'center',
               marginLeft: '-1px',
@@ -175,6 +176,12 @@ function CommandContent({ data, theme, onCommand }) {
       )
     case 'fortune':
       return <Fortune theme={theme} />
+    case 'snake':
+      return (
+        <Suspense fallback={null}>
+          <Snake theme={theme} />
+        </Suspense>
+      )
     case 'lolcat':
       return <LolcatText text={data.text} />
     case 'easter-sudo-rm':
@@ -236,7 +243,8 @@ const OutputEntry = memo(function OutputEntry({ entry, theme, onCommand }) {
   )
 })
 
-function TerminalOutput({ outputs, theme, onCommand }) {
+// children is the live prompt: it sits at the end of the scrollback, like a real shell.
+function TerminalOutput({ outputs, theme, onCommand, children }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -251,6 +259,7 @@ function TerminalOutput({ outputs, theme, onCommand }) {
       {outputs.map((entry) => (
         <OutputEntry key={entry.id} entry={entry} theme={theme} onCommand={onCommand} />
       ))}
+      {children}
       <div ref={bottomRef} />
     </div>
   )

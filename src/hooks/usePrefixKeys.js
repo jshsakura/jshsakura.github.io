@@ -4,8 +4,9 @@ const PREFIX_TIMEOUT_MS = 1500
 
 // herdr-style prefix keys: ctrl+b arms the prefix, and the next key within a moment is the command.
 // Alt+T, Alt+W and Alt+1..9 work without the prefix. onKey(action, index) gets
-// 'new' | 'close' | 'next' | 'prev' | 'sidebar' | 'keys' | 'jump' (with a zero-based index).
-const PREFIX_ACTIONS = { c: 'new', x: 'close', n: 'next', p: 'prev', b: 'sidebar', '?': 'keys', '/': 'keys' }
+// 'new' | 'close' | 'next' | 'prev' | 'sidebar' | 'keys' | 'cat' | 'jump' (with a zero-based index).
+// ctrl+b m is not listed anywhere: it is one of the hidden features.
+const PREFIX_ACTIONS = { c: 'new', x: 'close', n: 'next', p: 'prev', b: 'sidebar', m: 'cat', '?': 'keys', '/': 'keys' }
 const ALT_ACTIONS = { KeyT: 'new', KeyW: 'close' }
 
 export default function usePrefixKeys(onKey) {

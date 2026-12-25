@@ -5,11 +5,15 @@ import KeyBar from './components/KeyBar'
 import { Sidebar, PaneTabs, HintLine } from './components/tui'
 import { TerminalIcon } from './components/icons'
 import usePrefixKeys from './hooks/usePrefixKeys'
+import useFx from './hooks/useFx'
+import { Snow, WalkingCat } from './components/fx'
+import { recordSecret } from './data/secrets'
 import { themes } from './data/resume'
-import { createTabs, tabsReducer, tabOfSpace, MAX_TABS } from './data/tabs'
+import { createTabs, tabsReducer, tabOfSpace, MAX_TABS, SPACES } from './data/tabs'
 
 const TAB_STEP = { next: 1, prev: -1 }
 const WIDE_SCREEN_PX = 640
+const THEME_NAMES = Object.keys(themes)
 
 // Catppuccin, like the terminal this window is modelled on: Mocha on a dark device, Latte on a light one.
 const initialThemeName = () => (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'latte' : 'mocha')
@@ -105,6 +109,23 @@ function App() {
     if (!isWideScreen()) setSideOn(false)
   }, [tabs, canAdd, runInActive])
 
+  // The Konami code counts as a find of its own, then throws the same party as `disco`.
+  const handleKonami = useCallback(() => {
+    recordSecret('konami')
+    runInActive('disco')
+  }, [runInActive])
+
+  const fx = useFx({ themeNames: THEME_NAMES, setPreviewName, onKonami: handleKonami })
+  const runFx = fx.run
+
+  // `herdr` opens a background tab for every workspace that has none, so the agents list fills up at once.
+  const handleEffect = useCallback((name) => {
+    if (name !== 'herd') return runFx(name)
+    const missing = SPACES.filter((space) => !tabOfSpace(tabs, space)).slice(0, MAX_TABS - tabCount)
+    missing.forEach((space) => dispatch({ type: 'add', boot: space.cmd, isBackground: true }))
+    return missing.length
+  }, [runFx, tabs, tabCount])
+
   // One entry point for tab actions, whether they come from the `tab` command, the keys or the hint line.
   const handleAction = useCallback((action, index) => {
     if (action === 'new') dispatch({ type: 'add' })
@@ -113,6 +134,7 @@ function App() {
     else if (action === 'jump' && tabs[index]) dispatch({ type: 'select', id: tabs[index].id })
     else if (action === 'sidebar') handleToggleSide()
     else if (action === 'keys') runInActive('tab')
+    else if (action === 'cat') runInActive('meow')
   }, [handleClose, handleToggleSide, runInActive, tabs])
 
   const isArmed = usePrefixKeys(handleAction)
@@ -142,7 +164,7 @@ function App() {
 
   return (
     <div className="tm-app" style={chromeVars}>
-      <div className={`tm-board${isMaximized ? ' is-max' : ''}${isMinimized ? ' is-min' : ''}`}>
+      <div className={`tm-board${isMaximized ? ' is-max' : ''}${isMinimized ? ' is-min' : ''}${fx.isShaking ? ' is-shaking' : ''}`}>
         <WindowStrip
           isMaximized={isMaximized}
           isSideOn={isSideOn}
@@ -176,6 +198,7 @@ function App() {
                       onStatus={handleStatus}
                       onSettle={handleSettle}
                       onTabAction={handleAction}
+                      onEffect={handleEffect}
                     />
                   </div>
                 ))}
@@ -183,6 +206,8 @@ function App() {
             </div>
             <HintLine tabs={tabs} isArmed={isArmed} onAction={handleAction} />
           </div>
+          {fx.isSnowing && <Snow />}
+          {fx.catRun > 0 && <WalkingCat key={fx.catRun} onDone={fx.endCat} />}
         </div>
         <KeyBar onCommand={runInActive} />
       </div>

@@ -37,7 +37,7 @@ function PowerlinePrompt({ theme, compact = false }) {
                 color: seg.fg,
                 padding: '0 6px',
                 whiteSpace: 'nowrap',
-                fontSize: '12px',
+                fontSize: '13px',
               }}
             >
               {seg.text}
@@ -46,7 +46,7 @@ function PowerlinePrompt({ theme, compact = false }) {
               color: seg.bg,
               ...(i < segments.length - 1 ? { backgroundColor: nextBg } : {}),
               fontFamily: "'JetBrains Mono NF', monospace",
-              fontSize: '12px',
+              fontSize: '13px',
               display: 'flex',
               alignItems: 'center',
               marginLeft: '-1px',
@@ -109,6 +109,8 @@ function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, is
     setPrevLength(input.length)
     setInput(e.target.value)
     syncCursor()
+    // Typing brings the prompt back when the scrollback was scrolled up.
+    inputRef.current?.scrollIntoView({ block: 'nearest' })
   }, [input.length, syncCursor])
 
   const handleKeyDown = useCallback((e) => {
@@ -216,8 +218,7 @@ function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, is
 
   return (
     <div
-      className="flex items-center shrink-0"
-      style={{ padding: isMobile ? '10px 12px 12px' : '12px 15px 14px' }}
+      className="flex items-center"
       onClick={() => inputRef.current?.focus()}
     >
       <PowerlinePrompt theme={theme} compact={isMobile} />
@@ -264,15 +265,14 @@ function TerminalInput({ onExecute, onNavigateHistory, onAutocomplete, theme, is
           <motion.span
             className={cursorPos >= input.length ? 'cursor-blink' : ''}
             style={{
-              color: theme.cursorColor,
-              fontSize: '14px',
+              backgroundColor: theme.cursorColor,
               display: 'inline-block',
-              marginLeft: '2px',
+              width: '0.6em',
+              height: '1.2em',
+              marginLeft: '1px',
               opacity: cursorPos >= input.length ? 1 : 0,
             }}
-          >
-            _
-          </motion.span>
+          />
         </div>
       </div>
     </div>

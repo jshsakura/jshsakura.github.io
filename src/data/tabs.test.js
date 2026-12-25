@@ -142,3 +142,17 @@ test('tabOfSpace finds the tab showing a workspace', () => {
   assert.equal(tabOfSpace(state.tabs, career).id, 2)
   assert.equal(tabOfSpace(state.tabs, SPACES[0]), null)
 })
+
+test('a background tab opens without taking the focus', () => {
+  const start = createTabs()
+  const next = tabsReducer(start, { type: 'add', boot: 'skills', isBackground: true })
+  assert.equal(next.tabs.length, 2)
+  assert.equal(next.activeId, start.activeId)
+  assert.equal(next.tabs[1].boot, 'skills')
+})
+
+test('the cat is an agent under every name it answers to', () => {
+  assert.equal(kindOf('meow'), 'sheepcat')
+  assert.equal(kindOf('sheepcat'), 'sheepcat')
+  assert.equal(workMsOf('nyan'), workMsOf('sheepcat'))
+})

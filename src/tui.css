@@ -7,7 +7,7 @@
   --tui-blocked: #ef6b5f;
   --tui-done: #3fbf83;
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
-  height: 100%; font-size: 12px; line-height: 1.4;
+  height: 100%; font-size: 13px; line-height: 1.4;
 }
 .tui button { font: inherit; color: inherit; }
 .tui button:focus-visible { outline: 1px solid var(--tm-tab-accent); outline-offset: -1px; }
@@ -28,7 +28,7 @@
 @media (hover: hover) { .tui-row:hover { background: var(--tui-pick); } }
 .tui-row[aria-current='true'] { background: var(--tui-pick); border-left-color: var(--tm-tab-accent); }
 .tui-row b { font-weight: 700; }
-.tui-sub { display: block; padding-left: 2ch; overflow: hidden; color: var(--tm-dim); font-size: 11px; text-overflow: ellipsis; }
+.tui-sub { display: block; padding-left: 2ch; overflow: hidden; color: var(--tm-dim); text-overflow: ellipsis; }
 .tui-glyph { display: inline-block; width: 2ch; }
 .tui-glyph.is-idle { color: var(--tm-dim); }
 .tui-glyph.is-working { color: var(--tui-working); animation: tui-pulse 1s ease-in-out infinite; }
@@ -56,7 +56,7 @@
 .tui-panes { position: relative; flex: 1; min-height: 0; }
 
 /* ---- hint line ---- */
-.tui-hint { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 1.5ch; height: 22px; overflow: hidden; background: color-mix(in srgb, var(--tm-tab-ink) 6%, var(--tm-tab-on)); color: var(--tm-dim); font-size: 11px; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.tui-hint { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 1.5ch; height: 24px; overflow: hidden; background: color-mix(in srgb, var(--tm-tab-ink) 6%, var(--tm-tab-on)); color: var(--tm-dim); white-space: nowrap; user-select: none; -webkit-user-select: none; }
 .tui-hint > * { display: inline-flex; align-items: center; }
 .tui-hint-session { flex: none; padding: 0 1ch; background: var(--tm-tab-accent); color: var(--tm-tab-on); font-weight: 700; transition: background-color 120ms linear; }
 .tui-hint.is-armed .tui-hint-session { background: var(--tui-working); }

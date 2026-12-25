@@ -1,0 +1,33 @@
+/* Hidden-feature effects. They sit over the sheet and never take a click. */
+.fx-snow { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; container-type: size; }
+.fx-snow span { position: absolute; top: -1.5em; color: var(--tm-tab-ink); opacity: 0.55; font-size: 13px; animation: fx-snow-fall linear infinite; }
+@keyframes fx-snow-fall {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(14px, 50cqh); }
+  to { transform: translate(0, 105cqh); }
+}
+
+.fx-cat { position: absolute; left: -9ch; bottom: 24px; z-index: 3; color: var(--tm-tab-accent); font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; animation: fx-cat-walk 9s linear forwards; }
+.fx-cat span { display: inline-block; animation: fx-cat-bob 0.36s steps(2, jump-none) infinite; }
+@keyframes fx-cat-walk { to { left: 100%; } }
+@keyframes fx-cat-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+
+.tm-board.is-shaking { animation: fx-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes fx-shake {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(4px, -2px); }
+  30%, 50%, 70% { transform: translate(-7px, 2px); }
+  40%, 60% { transform: translate(7px, -1px); }
+}
+
+.fx-snake pre { margin: 0; font: inherit; font-size: 13px; line-height: 1.15; }
+.fx-snake-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
+.fx-snake-bar > span { margin-right: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-snow { display: none; }
+  .tm-board.is-shaking { animation: none; }
+  .fx-cat { left: 2ch; animation: fx-cat-fade 3s linear forwards; }
+  .fx-cat span { animation: none; }
+  @keyframes fx-cat-fade { 80% { opacity: 1; } to { opacity: 0; } }
+}
