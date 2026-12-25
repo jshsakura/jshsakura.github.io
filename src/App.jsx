@@ -1,58 +1,59 @@
-import { useState } from 'react'
+import { useState, useReducer, useRef, useCallback, useEffect, useMemo } from 'react'
 import Terminal from './components/Terminal'
+import WindowStrip from './components/WindowStrip'
+import KeyBar from './components/KeyBar'
+import { Sidebar, PaneTabs, HintLine } from './components/tui'
+import { TerminalIcon } from './components/icons'
+import usePrefixKeys from './hooks/usePrefixKeys'
+import useFx from './hooks/useFx'
+import useViewport from './hooks/useViewport'
+import { Snow, WalkingCat } from './components/fx'
+import { recordSecret } from './data/secrets'
 import { themes } from './data/resume'
+import { createTabs, tabsReducer, tabOfSpace, MAX_TABS, SPACES } from './data/tabs'
 
-function DesktopView({ theme, onOpen }) {
+const TAB_STEP = { next: 1, prev: -1 }
+const WIDE_SCREEN_PX = 640
+const TALL_SCREEN_PX = 480
+const THEME_NAMES = Object.keys(themes)
+
+// Catppuccin, like the terminal this window is modelled on: Mocha on a dark device, Latte on a light one.
+const initialThemeName = () => (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'latte' : 'mocha')
+// The sidebar sits beside the pane on wide screens and folds away on a phone.
+const isWideScreen = () => window.innerWidth >= WIDE_SCREEN_PX
+// A phone held sideways is wide but short, so it also starts with the sidebar folded.
+const hasRoomForSide = () => isWideScreen() && window.innerHeight >= TALL_SCREEN_PX
+
+// Chrome colours for the window frame, taken from the terminal theme.
+const chromeVarsOf = (theme) => ({
+  '--tm-chrome': theme.headerBg,
+  '--tm-tab-on': theme.bg,
+  '--tm-tab-ink': theme.fg,
+  '--tm-tab-accent': theme.prompt,
+})
+
+// Keeps the browser's own bars (address bar, overscroll) in the frame colour.
+function useBrowserChrome(color) {
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+    document.body.style.background = color
+  }, [color])
+}
+
+function EndedView({ style, onOpen }) {
   return (
-    <div
-      className="h-dvh w-screen flex flex-col items-center justify-center select-none"
-      style={{ backgroundColor: '#0a0a0a' }}
-    >
-      <div style={{ color: theme.comment, fontSize: '13px', marginBottom: '20px' }}>
-        Session ended.
-      </div>
-      <button
-        onClick={onOpen}
-        className="cursor-pointer active:scale-95"
-        style={{
-          padding: '8px 24px',
-          borderRadius: '6px',
-          background: 'none',
-          border: `1px solid ${theme.comment}60`,
-          color: theme.comment,
-          fontSize: '12px',
-          fontFamily: 'monospace',
-          transition: 'transform 0.1s',
-        }}
-      >
-        &gt;_ restart
-      </button>
+    <div className="tm-ended" style={style}>
+      <div>Session ended.</div>
+      <button type="button" className="tm-pill" onClick={onOpen}>&gt;_ restart</button>
     </div>
   )
 }
 
-function DockBar({ theme, onRestore }) {
+function DockBar({ onRestore }) {
   return (
-    <div
-      className="fixed left-0 right-0 flex justify-center"
-      style={{ bottom: '24px', padding: '8px', zIndex: 100 }}
-    >
-      <button
-        onClick={onRestore}
-        className="flex items-center gap-2 cursor-pointer active:scale-95"
-        style={{
-          padding: '6px 16px',
-          borderRadius: '10px',
-          background: `${theme.headerBg}ee`,
-          border: `1px solid ${theme.border}`,
-          color: theme.fg,
-          fontSize: '12px',
-          backdropFilter: 'blur(10px)',
-          boxShadow: `0 2px 12px rgba(0,0,0,0.3)`,
-          transition: 'transform 0.1s',
-        }}
-      >
-        <span style={{ fontSize: '13px', fontFamily: 'monospace', color: theme.comment }}>&gt;_</span>
+    <div className="tm-dock">
+      <button type="button" className="tm-pill" onClick={onRestore}>
+        <TerminalIcon width="15" height="15" />
         devterminal
       </button>
     </div>
@@ -60,59 +61,166 @@ function DockBar({ theme, onRestore }) {
 }
 
 function App() {
-  const [themeName, setThemeName] = useState('frappe')
+  const [themeName, setThemeName] = useState(initialThemeName)
+  const [previewName, setPreviewName] = useState(null)
+  const [isSheetOpen, setSheetOpen] = useState(false)
+  const [isSideOn, setSideOn] = useState(hasRoomForSide)
   const [windowState, setWindowState] = useState('normal')
-  const theme = themes[themeName] || themes.default
+  const [{ tabs, activeId }, dispatch] = useReducer(tabsReducer, undefined, createTabs)
+  const runners = useRef(new Map())
+
+  const theme = themes[previewName] || themes[themeName] || themes.default
+  const chromeVars = useMemo(() => chromeVarsOf(theme), [theme])
+  useBrowserChrome(theme.headerBg)
+  useViewport()
+
+  const tabCount = tabs.length
+  const canAdd = tabCount < MAX_TABS
+  const firstTabId = tabs[0].id
+
+  const handleReady = useCallback((id, run) => {
+    if (run) runners.current.set(id, run)
+    else runners.current.delete(id)
+  }, [])
+
+  const runInActive = useCallback((cmd) => {
+    runners.current.get(activeId)?.(cmd)
+  }, [activeId])
+
+  const handleTitle = useCallback((id, title) => dispatch({ type: 'rename', id, title }), [])
+  const handleStatus = useCallback((id, state, kind) => dispatch({ type: 'status', id, state, kind }), [])
+  const handleSettle = useCallback((id) => dispatch({ type: 'settle', id }), [])
+  const handleAdd = useCallback(() => dispatch({ type: 'add' }), [])
+  const handleToggleSide = useCallback(() => setSideOn((isOn) => !isOn), [])
+
+  // On a phone the sidebar covers the pane, so picking something folds it away again.
+  const handleSelect = useCallback((id) => {
+    dispatch({ type: 'select', id })
+    if (!isWideScreen()) setSideOn(false)
+  }, [])
+
+  // Closing the only tab ends the session, like closing the last tab of a real terminal.
+  const handleClose = useCallback((id) => {
+    if (tabCount <= 1) setWindowState('closed')
+    else dispatch({ type: 'close', id })
+  }, [tabCount])
+
+  // A workspace goes to the tab already showing it, or opens a tab that runs its command.
+  const handleSpace = useCallback((space) => {
+    const shown = tabOfSpace(tabs, space)
+    if (shown) dispatch({ type: 'select', id: shown.id })
+    else if (canAdd) dispatch({ type: 'add', boot: space.cmd })
+    else runInActive(space.cmd)
+    if (!isWideScreen()) setSideOn(false)
+  }, [tabs, canAdd, runInActive])
+
+  // The Konami code counts as a find of its own, then throws the same party as `disco`.
+  const handleKonami = useCallback(() => {
+    recordSecret('konami')
+    runInActive('disco')
+  }, [runInActive])
+
+  const fx = useFx({ themeNames: THEME_NAMES, setPreviewName, onKonami: handleKonami })
+  const runFx = fx.run
+
+  // `herdr` opens a background tab for every workspace that has none, so the agents list fills up at once.
+  const handleEffect = useCallback((name) => {
+    if (name !== 'herd') return runFx(name)
+    const missing = SPACES.filter((space) => !tabOfSpace(tabs, space)).slice(0, MAX_TABS - tabCount)
+    missing.forEach((space) => dispatch({ type: 'add', boot: space.cmd, isBackground: true }))
+    return missing.length
+  }, [runFx, tabs, tabCount])
+
+  // One entry point for tab actions, whether they come from the `tab` command, the keys or the hint line.
+  const handleAction = useCallback((action, index) => {
+    if (action === 'new') dispatch({ type: 'add' })
+    else if (action === 'close') handleClose()
+    else if (TAB_STEP[action]) dispatch({ type: 'step', delta: TAB_STEP[action] })
+    else if (action === 'jump' && tabs[index]) dispatch({ type: 'select', id: tabs[index].id })
+    else if (action === 'sidebar') handleToggleSide()
+    else if (action === 'keys') runInActive('tab')
+    else if (action === 'cat') runInActive('meow')
+  }, [handleClose, handleToggleSide, runInActive, tabs])
+
+  const isArmed = usePrefixKeys(handleAction)
+
+  const handleRestart = useCallback(() => {
+    dispatch({ type: 'reset' })
+    setWindowState('normal')
+  }, [])
+
+  const handleToggleSheet = useCallback(() => {
+    setPreviewName(null)
+    setSheetOpen((isOpen) => !isOpen)
+  }, [])
+
+  const handleThemePick = useCallback((name) => {
+    setThemeName(name)
+    setPreviewName(null)
+    setSheetOpen(false)
+  }, [])
 
   if (windowState === 'closed') {
-    return <DesktopView theme={theme} onOpen={() => setWindowState('normal')} />
+    return <EndedView style={chromeVars} onOpen={handleRestart} />
   }
 
   const isMaximized = windowState === 'maximized'
   const isMinimized = windowState === 'minimized'
 
   return (
-    <div
-      className={`h-dvh w-screen flex flex-col items-center justify-center ${isMaximized ? '' : 'sm:p-8 md:p-12'}`}
-      style={{
-        backgroundColor: theme.headerBg,
-      }}
-    >
-      <div
-        className={`overflow-hidden overflow-x-hidden transition-all duration-300 ${
-          isMaximized
-            ? 'w-full h-full'
-            : 'w-full flex-1 min-h-0 sm:max-w-6xl sm:max-h-[92vh] sm:rounded-2xl sm:terminal-glow'
-        } ${isMinimized ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'}`}
-        style={{
-          margin: isMaximized ? 0 : undefined,
-          marginLeft: isMaximized ? 0 : undefined,
-          marginRight: isMaximized ? 0 : undefined,
-          border: `1px solid ${theme.border}`,
-          transformOrigin: 'bottom center',
-        }}
-      >
-        <Terminal
+    <div className="tm-app" style={chromeVars}>
+      <div className={`tm-board${isMaximized ? ' is-max' : ''}${isMinimized ? ' is-min' : ''}${fx.isShaking ? ' is-shaking' : ''}`}>
+        <WindowStrip
+          isMaximized={isMaximized}
+          isSideOn={isSideOn}
           themeName={themeName}
-          setThemeName={setThemeName}
-          windowState={windowState}
-          setWindowState={setWindowState}
+          isSheetOpen={isSheetOpen}
+          onWindow={setWindowState}
+          onCommand={runInActive}
+          onToggleSide={handleToggleSide}
+          onToggleSheet={handleToggleSheet}
+          onThemePreview={setPreviewName}
+          onThemePick={handleThemePick}
         />
+        <div className="tm-card">
+          <div className={`tui${isSideOn ? '' : ' is-side-off'}`}>
+            <Sidebar tabs={tabs} activeId={activeId} canAdd={canAdd} onSelect={handleSelect} onSpace={handleSpace} onAdd={handleAdd} />
+            <div className="tui-main">
+              <PaneTabs tabs={tabs} activeId={activeId} canAdd={canAdd} onSelect={handleSelect} onClose={handleClose} onAdd={handleAdd} />
+              <div className="tui-panes">
+                {tabs.map((tab) => (
+                  <div key={tab.id} className="tm-pane" role="tabpanel" hidden={tab.id !== activeId}>
+                    <Terminal
+                      tabId={tab.id}
+                      boot={tab.boot}
+                      isActive={tab.id === activeId && !isSheetOpen}
+                      isFirst={tab.id === firstTabId}
+                      theme={theme}
+                      themeName={themeName}
+                      setThemeName={setThemeName}
+                      onReady={handleReady}
+                      onTitle={handleTitle}
+                      onStatus={handleStatus}
+                      onSettle={handleSettle}
+                      onTabAction={handleAction}
+                      onEffect={handleEffect}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <HintLine tabs={tabs} isArmed={isArmed} onAction={handleAction} />
+          </div>
+          {fx.isSnowing && <Snow />}
+          {fx.catRun > 0 && <WalkingCat key={fx.catRun} onDone={fx.endCat} />}
+        </div>
+        <KeyBar onCommand={runInActive} />
       </div>
 
-      {isMinimized && <DockBar theme={theme} onRestore={() => setWindowState('normal')} />}
+      {isMinimized && <DockBar onRestore={() => setWindowState('normal')} />}
 
       {!isMaximized && (
-        <div
-          className="w-full flex-shrink-0 flex items-center justify-center select-none"
-          style={{
-            padding: '6px 10px',
-            color: theme.comment,
-            fontSize: '10px',
-          }}
-        >
-          <span>© 2025 Husband of Rebekah — Perfectionists with deadlines!</span>
-        </div>
+        <div className="tm-footer">© 2025 Husband of Rebekah · Perfectionists with deadlines!</div>
       )}
     </div>
   )

@@ -1,4 +1,13 @@
 @import "tailwindcss";
+@import "./chrome.css";
+@import "./tui.css";
+@import "./fx.css";
+
+/* One cell size, like a real terminal: body text, prompt, sidebar and hint line are all 13px. */
+@theme {
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.5;
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -11,7 +20,7 @@ html, body {
 }
 
 body {
-  font-family: 'JetBrains Mono NF', 'JetBrains Mono', 'Noto Sans KR', monospace;
+  font-family: 'JetBrains Mono NF', 'JetBrains Mono', 'Pretendard Variable', Pretendard, monospace;
   background: #0a0e14;
   color: #b3b1ad;
   -webkit-font-smoothing: antialiased;
@@ -70,12 +79,6 @@ body {
     rgba(0, 0, 0, 0.03) 4px
   );
   z-index: 10;
-}
-
-.terminal-glow {
-  box-shadow: 0 0 40px rgba(57, 186, 230, 0.08),
-              0 0 80px rgba(57, 186, 230, 0.04),
-              inset 0 0 60px rgba(0, 0, 0, 0.3);
 }
 
 .progress-bar-fill {
