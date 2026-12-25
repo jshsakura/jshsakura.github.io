@@ -13,9 +13,15 @@ import { themes as themeMap } from '../data/resume'
 
 const MatrixRain = lazy(() => import('./commands/MatrixRain'))
 const Snake = lazy(() => import('./commands/Snake'))
+const ToyScreen = lazy(() => import('./commands/ToyScreen'))
+const TicTacToe = lazy(() => import('./commands/TicTacToe'))
+const Colors = lazy(() => import('./commands/Colors'))
 const HackSequence = lazy(() => import('./commands/HackSequence'))
 const SudoRm = lazy(() => import('./commands/EasterEggs').then(m => ({ default: m.SudoRm })))
 const EasterProfile = lazy(() => import('./commands/EasterEggs').then(m => ({ default: m.EasterProfile })))
+
+// How close to the end counts as "reading the latest output".
+const PINNED_WITHIN_PX = 120
 
 function PowerlinePromptStatic({ theme }) {
   const segments = [
@@ -177,11 +183,13 @@ function CommandContent({ data, theme, onCommand }) {
     case 'fortune':
       return <Fortune theme={theme} />
     case 'snake':
-      return (
-        <Suspense fallback={null}>
-          <Snake theme={theme} />
-        </Suspense>
-      )
+      return <Suspense fallback={null}><Snake theme={theme} /></Suspense>
+    case 'toy':
+      return <Suspense fallback={null}><ToyScreen name={data.name} theme={theme} /></Suspense>
+    case 'ttt':
+      return <Suspense fallback={null}><TicTacToe theme={theme} /></Suspense>
+    case 'colors':
+      return <Suspense fallback={null}><Colors theme={theme} /></Suspense>
     case 'lolcat':
       return <LolcatText text={data.text} />
     case 'easter-sudo-rm':
@@ -245,22 +253,44 @@ const OutputEntry = memo(function OutputEntry({ entry, theme, onCommand }) {
 
 // children is the live prompt: it sits at the end of the scrollback, like a real shell.
 function TerminalOutput({ outputs, theme, onCommand, children }) {
-  const bottomRef = useRef(null)
+  const scrollRef = useRef(null)
+  const contentRef = useRef(null)
+  // True while the reader is at the end of the scrollback. New output always brings them back there.
+  const isPinned = useRef(true)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    isPinned.current = true
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
   }, [outputs.length])
+
+  // Output that grows after it is printed (a lazy screen, fetched data) keeps the prompt in view,
+  // unless the reader has scrolled up to look at something.
+  useEffect(() => {
+    const scroller = scrollRef.current
+    const content = contentRef.current
+    if (!scroller || !content || typeof ResizeObserver === 'undefined') return undefined
+    const onScroll = () => { isPinned.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < PINNED_WITHIN_PX }
+    const observer = new ResizeObserver(() => { if (isPinned.current) scroller.scrollTop = scroller.scrollHeight })
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    observer.observe(content)
+    return () => {
+      scroller.removeEventListener('scroll', onScroll)
+      observer.disconnect()
+    }
+  }, [])
 
   return (
     <div
-      className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 min-h-0"
+      ref={scrollRef}
+      className="flex-1 overflow-y-auto overflow-x-hidden min-h-0"
       style={{ padding: '20px 15px' }}
     >
-      {outputs.map((entry) => (
-        <OutputEntry key={entry.id} entry={entry} theme={theme} onCommand={onCommand} />
-      ))}
-      {children}
-      <div ref={bottomRef} />
+      <div ref={contentRef} className="space-y-3">
+        {outputs.map((entry) => (
+          <OutputEntry key={entry.id} entry={entry} theme={theme} onCommand={onCommand} />
+        ))}
+        {children}
+      </div>
     </div>
   )
 }

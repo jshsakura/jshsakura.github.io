@@ -4,9 +4,10 @@ import { useLanguage } from '../i18n/useLanguage'
 import { uiStrings } from '../i18n/strings'
 import { secretOf, recordSecret, unlockLine } from '../data/secrets'
 import { runSecretCommand, SECRET_COMMANDS } from '../data/secretCommands'
+import { runToyCommand, FUN_COMMANDS } from '../data/toyCommands'
 
 const VISIBLE_COMMANDS = commandList.map(c => c.cmd.split(' ')[0])
-const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini', ...SECRET_COMMANDS]
+const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini', ...SECRET_COMMANDS, ...FUN_COMMANDS]
 const TAB_ACTIONS = ['new', 'close', 'next', 'prev']
 const ALL_COMMANDS = [...new Set([...VISIBLE_COMMANDS, ...HIDDEN_COMMANDS])]
 
@@ -47,6 +48,7 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction, 
     const foundCount = recordSecret(secretOf(trimmed))
     if (foundCount) setTimeout(() => addOutput('system', unlockLine(foundCount, lang)), UNLOCK_NOTE_MS)
     if (runSecretCommand(cmd, { args, lang, addOutput, onEffect })) return
+    if (runToyCommand(cmd, { args, lang, addOutput })) return
 
     switch (cmd) {
       case 'help':
@@ -97,7 +99,7 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction, 
           addOutput('output', { type: 'theme-list', current: theme })
         } else {
           const name = args.toLowerCase()
-          if (themes[name]) {
+          if (Object.hasOwn(themes, name)) {
             setThemeName(name)
             addOutput('system', `Theme changed to '${themes[name].name}'`)
           } else {

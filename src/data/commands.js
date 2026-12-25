@@ -12,6 +12,7 @@ export const commands = [
   { cmd: 'theme [name]', desc: { ko: '터미널 테마 변경 ("theme" 입력 시 전체 19개 테마 보기)', en: 'Change terminal theme (type "theme" to see all 19 themes)' } },
   { cmd: 'lang [ko|en]', desc: { ko: '언어 변경', en: 'Switch language / 언어 변경' } },
   { cmd: 'tab [new|close|next|prev]', desc: { ko: '탭 열기, 닫기, 옮겨 가기 (ctrl+b 뒤에 c, x, n, p)', en: 'Open, close or switch tabs (ctrl+b, then c, x, n, p)' } },
+  { cmd: 'toys', desc: { ko: '화면 장난감과 놀이 목록 보기 (pipes, donut, fire, snake 등)', en: 'Screen toys and games (pipes, donut, fire, snake and more)' } },
   { cmd: 'weather [sky]', desc: { ko: '서울 날씨와 그에 맞춘 배경 보기 (sky 를 주면 배경 바꾸기)', en: 'Weather in Seoul and the sky that follows it (give a sky to change it)' } },
   { cmd: 'secrets', desc: { ko: '찾아낸 숨은 기능과 남은 단서 보기', en: 'Hidden features you found, and hints for the rest' } },
   { cmd: 'clear', desc: { ko: '터미널 지우기', en: 'Clear terminal' } },

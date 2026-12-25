@@ -36,10 +36,12 @@ export function titleOf(command) {
 
 // Other names for the same agent.
 const KIND_ALIASES = { meow: 'sheepcat', nyan: 'sheepcat' }
-const kindWord = (command) => KIND_ALIASES[firstWord(command)] ?? firstWord(command)
+// Lookups ignore inherited names: a visitor may type "constructor" as a command.
+const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : undefined)
+const kindWord = (command) => own(KIND_ALIASES, firstWord(command)) ?? firstWord(command)
 
 export const kindOf = (command) => (AGENT_KINDS.includes(kindWord(command)) ? kindWord(command) : DEFAULT_KIND)
-export const workMsOf = (command) => WORK_MS[kindWord(command)] ?? WORK_MS[firstWord(command)] ?? WORK_MS_DEFAULT
+export const workMsOf = (command) => own(WORK_MS, kindWord(command)) ?? WORK_MS_DEFAULT
 
 const patchTab = (tabs, id, patch) => tabs.map((tab) => (tab.id === id ? { ...tab, ...patch } : tab))
 

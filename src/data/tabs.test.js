@@ -156,3 +156,9 @@ test('the cat is an agent under every name it answers to', () => {
   assert.equal(kindOf('sheepcat'), 'sheepcat')
   assert.equal(workMsOf('nyan'), workMsOf('sheepcat'))
 })
+
+test('a command named like a built-in property is an ordinary command', () => {
+  assert.equal(kindOf('constructor'), 'bash')
+  assert.equal(workMsOf('constructor'), workMsOf('whoami'))
+  assert.equal(workMsOf('toString'), workMsOf('whoami'))
+})
