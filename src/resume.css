@@ -43,3 +43,4 @@
   .rs-actions { display: none; }
   .rs-sheet { max-width: none; padding: 0; border-radius: 0; font-size: 11pt; }
 }
+.rs-job-summary { margin-top: 2px !important; color: #3f3f46; }

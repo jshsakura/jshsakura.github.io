@@ -49,6 +49,10 @@ export default function Career({ theme }) {
               </div>
             </div>
 
+            {exp.summary && (
+              <div className="text-xs sm:text-sm mb-4" style={{ color: theme.fg }}>{exp.summary[lang]}</div>
+            )}
+
             {/* Projects timeline */}
             <div className="space-y-0 ml-1">
               {newestFirst(exp.projects).map((proj, i, arr) => {

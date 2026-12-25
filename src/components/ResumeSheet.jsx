@@ -1,16 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { resumeData } from '../data/resume'
-import { careerYears, formatShortSpan, formatSpan, formatYears, newestFirst, spanMonths, techUsage } from '../data/career'
+import { careerYears, formatSpan, formatYears, newestFirst, spanMonths } from '../data/career'
 import { useLanguage } from '../i18n/useLanguage'
 
 const TEXT = {
   ko: { summary: '소개', skills: '기술', career: '경력', print: '인쇄 / PDF 저장', close: '닫기', freelancer: '프리랜서', experience: (years) => `경력 ${years}` },
   en: { summary: 'Summary', skills: 'Skills', career: 'Experience', print: 'Print / Save as PDF', close: 'Close', freelancer: 'Freelance', experience: (years) => `${years} of experience` },
-}
-
-const skillLabel = (group, item, lang) => {
-  const used = group.tags?.[item] ? techUsage(resumeData.experience, group.tags[item]) : null
-  return used?.projects > 0 ? `${item} (${formatShortSpan(used.months, lang)})` : item
 }
 
 // The resume as a plain document, for printing or saving as a PDF. It covers the terminal while it is open.
@@ -59,7 +54,7 @@ export default function ResumeSheet({ onClose }) {
             {Object.values(skills).map((group) => (
               <div key={group.name}>
                 <dt>{group.name}</dt>
-                <dd>{group.items.map((item) => skillLabel(group, item, lang)).join(', ')}</dd>
+                <dd>{group.items.join(', ')}</dd>
               </div>
             ))}
           </dl>
@@ -73,6 +68,7 @@ export default function ResumeSheet({ onClose }) {
                 <span>{job.company === 'Freelancer' ? text.freelancer : job.company}</span>
                 <span className="rs-when">{job.period} · {formatSpan(spanMonths(job.period), lang)}</span>
               </h3>
+              {job.summary && <p className="rs-job-summary">{job.summary[lang]}</p>}
               {newestFirst(job.projects).map((project) => (
                 <div key={project.name.ko} className="rs-project">
                   <h4>

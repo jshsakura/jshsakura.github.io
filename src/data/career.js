@@ -21,19 +21,6 @@ export const spanMonths = (period, now = new Date()) => {
   return end - start + 1
 }
 
-// Months covered by any of the periods. Months where two projects overlap count once.
-export function coveredMonths(periods, now = new Date()) {
-  const spans = periods.map((period) => parsePeriod(period, now)).sort((a, b) => a.start - b.start)
-  let total = 0
-  let reached = -Infinity
-  for (const { start, end } of spans) {
-    if (end <= reached) continue
-    total += end - Math.max(start, reached + 1) + 1
-    reached = end
-  }
-  return total
-}
-
 const SPAN_TEXT = {
   ko: { year: (count) => `${count}년`, month: (count) => `${count}개월`, yearsPlus: (count) => `${count}년 이상` },
   en: { year: (count) => `${count}y`, month: (count) => `${count}m`, yearsPlus: (count) => `${count}+ years` },
@@ -48,12 +35,6 @@ export function formatSpan(months, lang) {
   return [years > 0 && text.year(years), (rest > 0 || years === 0) && text.month(rest)].filter(Boolean).join(' ')
 }
 
-// Whole years only, for a label on a small chip: "11y", or "7m" under a year.
-export function formatShortSpan(months, lang) {
-  const text = spanText(lang)
-  return months >= MONTHS_IN_YEAR ? text.year(Math.floor(months / MONTHS_IN_YEAR)) : text.month(months)
-}
-
 export const formatYears = (years, lang) => spanText(lang).yearsPlus(years)
 
 // Months from the first job to now.
@@ -65,9 +46,3 @@ export function careerMonths(experience, now = new Date()) {
 export const careerYears = (experience, now = new Date()) => Math.floor(careerMonths(experience, now) / MONTHS_IN_YEAR)
 
 export const newestFirst = (projects, now = new Date()) => [...projects].sort((a, b) => parsePeriod(b.period, now).start - parsePeriod(a.period, now).start)
-
-// How much of the career used any of these technology tags: project count and months covered.
-export function techUsage(experience, tags, now = new Date()) {
-  const used = experience.flatMap((job) => job.projects).filter((project) => project.tech.some((tech) => tags.includes(tech)))
-  return { projects: used.length, months: coveredMonths(used.map((project) => project.period), now) }
-}
