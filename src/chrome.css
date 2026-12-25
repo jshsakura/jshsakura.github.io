@@ -214,3 +214,6 @@
 }
 /* A large monitor gets a larger window. */
 @media (min-width: 1600px) and (min-height: 521px) { .tm-board { max-width: 92rem; } }
+
+/* Keys the open sidebar already offers. Phones keep them: the sidebar is a drawer there. */
+@media (min-width: 640px) { .tm-keys.has-side .tm-key.is-space { display: none; } }

@@ -1,4 +1,8 @@
 import { memo, useState } from 'react'
+import { SPACES } from '../data/tabs'
+
+// The sidebar already lists these, so they fold away while it is open on a wide screen.
+const SPACE_COMMANDS = new Set(SPACES.map((space) => space.cmd))
 
 // Quick keys under the terminal. Each group is a row of related commands.
 const KEY_GROUPS = [
@@ -8,7 +12,7 @@ const KEY_GROUPS = [
   [{ cmd: 'tab new', label: 'tab +' }, { cmd: 'clear' }],
 ]
 
-function KeyBar({ onCommand }) {
+function KeyBar({ onCommand, isSideOn = false }) {
   // { cmd, n }: n changes on every press so the same key can flash twice in a row.
   const [fired, setFired] = useState(null)
 
@@ -18,14 +22,14 @@ function KeyBar({ onCommand }) {
   }
 
   return (
-    <div className="tm-keys">
+    <div className={`tm-keys${isSideOn ? ' has-side' : ''}`}>
       {KEY_GROUPS.map((group) => (
         <div key={group[0].cmd} className="tm-key-group">
           {group.map(({ cmd, label, isAccent }) => (
             <button
               key={fired?.cmd === cmd ? `${cmd}-${fired.n}` : cmd}
               type="button"
-              className={`tm-key${isAccent ? ' is-accent' : ''}${fired?.cmd === cmd ? ' is-fired' : ''}`}
+              className={`tm-key${isAccent ? ' is-accent' : ''}${SPACE_COMMANDS.has(cmd) ? ' is-space' : ''}${fired?.cmd === cmd ? ' is-fired' : ''}`}
               onClick={() => press(cmd)}
             >
               {label ?? cmd}
