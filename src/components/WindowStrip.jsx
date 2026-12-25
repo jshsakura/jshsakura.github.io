@@ -2,6 +2,7 @@ import { useState, useEffect, memo } from 'react'
 import ThemeSheet from './ThemeSheet'
 import { TerminalIcon, GlobeIcon, PaletteIcon, SidebarIcon } from './icons'
 import { useLanguage } from '../i18n/useLanguage'
+import { uiStrings } from '../i18n/strings'
 
 const TICK_MS = 1000
 const pad = (value) => String(value).padStart(2, '0')
@@ -48,6 +49,7 @@ function WindowStrip({
 }) {
   const { lang } = useLanguage()
   const nextLang = lang === 'ko' ? 'en' : 'ko'
+  const chrome = uiStrings[lang].chrome
 
   return (
     <div className="tm-strip">
@@ -61,14 +63,14 @@ function WindowStrip({
       <div className="tm-actions">
         <span className="tm-link" title="online" />
         <Clock />
-        <button type="button" className="tm-tile" title="Sidebar (ctrl+b b)" aria-label="Sidebar" aria-pressed={isSideOn} onClick={onToggleSide}>
+        <button type="button" className="tm-tile" title={chrome.sidebar} aria-label={chrome.sidebar} aria-pressed={isSideOn} onClick={onToggleSide}>
           <SidebarIcon />
         </button>
         <button
           type="button"
           className="tm-tile is-wide"
-          title={nextLang === 'en' ? 'Switch to English' : '한국어로 전환'}
-          aria-label="Toggle language"
+          title={chrome.language}
+          aria-label={chrome.language}
           onClick={() => onCommand(`lang ${nextLang}`)}
         >
           <GlobeIcon />
@@ -78,8 +80,8 @@ function WindowStrip({
           key={themeName}
           type="button"
           className="tm-tile is-pop"
-          title="Theme"
-          aria-label="Theme"
+          title={chrome.theme}
+          aria-label={chrome.theme}
           aria-expanded={isSheetOpen}
           onClick={onToggleSheet}
         >

@@ -2,25 +2,25 @@
 // A secret is found by running one of its commands (optionally with a word in the arguments), or by an event the app reports by id.
 export const SECRETS = [
   { id: 'matrix', cmds: ['matrix'], hint: { ko: '빨간 약을 고르면 보입니다.', en: 'Take the red pill.' } },
-  { id: 'hack', cmds: ['hack'], hint: { ko: '영화 속 해커처럼 해 봅니다.', en: 'Be the hacker from the movies.' } },
-  { id: 'sl', cmds: ['sl'], hint: { ko: 'ls 를 거꾸로 치면 지나갑니다.', en: 'Mistype ls and something passes by.' } },
+  { id: 'hack', cmds: ['hack'], hint: { ko: '영화에 나오는 해커처럼 해 보세요.', en: 'Be the hacker from the movies.' } },
+  { id: 'sl', cmds: ['sl'], hint: { ko: 'ls 를 잘못 치면 뭔가 지나갑니다.', en: 'Mistype ls and something passes by.' } },
   { id: 'cowsay', cmds: ['cowsay'], hint: { ko: '소가 대신 말해 줍니다.', en: 'Let a cow say it.' } },
-  { id: 'coffee', cmds: ['make'], needs: 'coffee', hint: { ko: '커피를 만들어 달라고 해 봅니다.', en: 'Ask it to make coffee.' } },
-  { id: 'sudo', cmds: ['sudo'], hint: { ko: '관리자 권한을 써 봅니다.', en: 'Try it as the superuser.' } },
-  { id: 'secret.txt', cmds: ['cat'], needs: 'secret', hint: { ko: 'ls 로 파일을 살펴봅니다.', en: 'Look at the files with ls.' } },
-  { id: 'agent', cmds: ['claude', 'opencode', 'gemini'], hint: { ko: 'AI 에이전트를 불러 봅니다.', en: 'Call an AI agent.' } },
+  { id: 'coffee', cmds: ['make'], needs: 'coffee', hint: { ko: '커피 한 잔 타 달라고 해 보세요.', en: 'Ask it to make coffee.' } },
+  { id: 'sudo', cmds: ['sudo'], hint: { ko: '관리자 권한으로 해 보세요.', en: 'Try it as the superuser.' } },
+  { id: 'secret.txt', cmds: ['cat'], needs: 'secret', hint: { ko: 'ls 로 파일을 둘러보세요.', en: 'Look at the files with ls.' } },
+  { id: 'agent', cmds: ['claude', 'opencode', 'gemini'], hint: { ko: 'AI 에이전트를 불러 보세요.', en: 'Call an AI agent.' } },
   { id: '42', cmds: ['42'], hint: { ko: '삶과 우주와 모든 것의 답입니다.', en: 'The answer to life, the universe and everything.' } },
-  { id: 'flip', cmds: ['flip'], hint: { ko: '화가 나면 상을 엎습니다.', en: 'Angry? Turn the table over.' } },
-  { id: 'vim', cmds: ['vim', 'vi'], hint: { ko: '들어가면 못 나오는 편집기입니다.', en: 'The editor nobody can quit.' } },
-  { id: 'exit', cmds: ['exit'], hint: { ko: '나가 보려고 합니다.', en: 'Try to leave.' } },
-  { id: 'telnet', cmds: ['telnet'], needs: 'towel', hint: { ko: '수건 서버에 telnet 으로 붙습니다.', en: 'Telnet to the towel server.' } },
+  { id: 'flip', cmds: ['flip'], hint: { ko: '화나면 상을 엎으세요.', en: 'Angry? Turn the table over.' } },
+  { id: 'vim', cmds: ['vim', 'vi'], hint: { ko: '한번 들어가면 못 나오는 편집기입니다.', en: 'The editor nobody can quit.' } },
+  { id: 'exit', cmds: ['exit'], hint: { ko: '나가려고 해 보세요.', en: 'Try to leave.' } },
+  { id: 'telnet', cmds: ['telnet'], needs: 'towel', hint: { ko: '수건 서버에 telnet 으로 접속해 보세요.', en: 'Telnet to the towel server.' } },
   { id: 'snake', cmds: ['snake'], hint: { ko: '먹을수록 길어집니다.', en: 'It grows as it eats.' } },
-  { id: 'disco', cmds: ['disco', 'party'], hint: { ko: '불타는 금요일입니다.', en: 'Friday night fever.' } },
+  { id: 'disco', cmds: ['disco', 'party'], hint: { ko: '불금입니다.', en: 'Friday night fever.' } },
   { id: 'konami', cmds: [], hint: { ko: '↑↑↓↓←→←→ 다음은 아실 겁니다.', en: '↑↑↓↓←→←→ and you know the rest.' } },
-  { id: 'shake', cmds: ['shake', 'earthquake'], hint: { ko: '창을 흔들어 봅니다.', en: 'Shake the window.' } },
-  { id: 'snow', cmds: ['snow'], hint: { ko: '겨울에 내리는 것입니다.', en: 'It falls in winter.' } },
-  { id: 'sheepcat', cmds: ['sheepcat', 'meow', 'nyan'], hint: { ko: '고양이를 불러 봅니다.', en: 'Call the cat.' } },
-  { id: 'herdr', cmds: ['herdr', 'herd'], hint: { ko: '에이전트를 한꺼번에 몰아 봅니다.', en: 'Herd all the agents at once.' } },
+  { id: 'shake', cmds: ['shake', 'earthquake'], hint: { ko: '창을 흔들어 보세요.', en: 'Shake the window.' } },
+  { id: 'snow', cmds: ['snow'], hint: { ko: '겨울에 내립니다.', en: 'It falls in winter.' } },
+  { id: 'sheepcat', cmds: ['sheepcat', 'meow', 'nyan'], hint: { ko: '고양이를 불러 보세요.', en: 'Call the cat.' } },
+  { id: 'herdr', cmds: ['herdr', 'herd'], hint: { ko: '에이전트를 한꺼번에 몰아 보세요.', en: 'Herd all the agents at once.' } },
 ]
 
 const STORAGE_KEY = 'devterminal.secrets'
@@ -76,8 +76,8 @@ export function forgetSecrets(storage = globalThis.localStorage) {
 const TEXT = {
   ko: {
     title: (count, total) => `숨은 기능 ${count}/${total}`,
-    all: '전부 찾았습니다. 이 터미널을 저보다 잘 아십니다.',
-    unlocked: (count, total) => `★ 숨은 기능을 찾았습니다 (${count}/${total}). 'secrets' 를 입력하면 나머지 단서가 나옵니다.`,
+    all: '전부 찾았습니다. 이제 이 터미널은 저보다 잘 아십니다.',
+    unlocked: (count, total) => `★ 숨은 기능을 찾았습니다 (${count}/${total}). 'secrets' 를 치면 남은 힌트가 나옵니다.`,
   },
   en: {
     title: (count, total) => `Secrets ${count}/${total}`,

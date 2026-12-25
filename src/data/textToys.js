@@ -8,24 +8,26 @@ const GUESS_MAX = 100
 const HANDS = ['rock', 'paper', 'scissors']
 const HAND_ALIASES = { r: 'rock', p: 'paper', s: 'scissors', 바위: 'rock', 주먹: 'rock', 보: 'paper', 보자기: 'paper', 가위: 'scissors' }
 
+const HAND_KO = { rock: '바위', paper: '보', scissors: '가위' }
+
 const TEXT = {
   ko: {
-    diceBad: `주사위는 2d6 처럼 적습니다. 최대 ${MAX_DICE}개, ${MAX_SIDES}면입니다.`,
+    diceBad: `주사위는 2d6 처럼 적습니다. ${MAX_DICE}개, ${MAX_SIDES}면까지 됩니다.`,
     coin: ['앞면입니다.', '뒷면입니다.'],
-    ball: ['확실합니다.', '그럴 것 같습니다.', '지금은 말하기 어렵습니다.', '다시 물어보세요.', '기대하지 않는 편이 좋습니다.', '아닙니다.', '커밋하고 나서 생각합니다.', '배포는 금요일을 피합니다.'],
-    rpsUsage: '사용법: rps <rock|paper|scissors>',
+    ball: ['확실합니다.', '그럴 것 같습니다.', '지금은 말하기 어렵습니다.', '다시 물어보세요.', '기대는 안 하는 게 좋습니다.', '아닙니다.', '일단 커밋부터 하고 생각합니다.', '금요일 배포는 피합니다.'],
+    rpsUsage: '사용법: rps <가위|바위|보>',
     rps: { win: '이겼습니다.', lose: '졌습니다.', draw: '비겼습니다.' },
-    rpsLine: (mine, theirs, verdict) => `나: ${mine}  터미널: ${theirs}  ${verdict}`,
-    guessStart: `1 부터 ${GUESS_MAX} 사이의 수를 하나 골랐습니다. 'guess 50' 처럼 맞혀 보세요.`,
-    guessBad: `1 부터 ${GUESS_MAX} 사이의 수를 적습니다.`,
+    rpsLine: (mine, theirs, verdict) => `나: ${HAND_KO[mine]}  터미널: ${HAND_KO[theirs]}  ${verdict}`,
+    guessStart: `1 부터 ${GUESS_MAX} 사이에서 수를 하나 골랐습니다. 'guess 50' 처럼 맞혀 보세요.`,
+    guessBad: `1 부터 ${GUESS_MAX} 사이의 수를 적어 주세요.`,
     guessHigh: '더 큽니다.',
     guessLow: '더 작습니다.',
-    guessHit: (tries) => `맞혔습니다. ${tries}번 만입니다. 'guess' 로 다시 시작합니다.`,
-    toysTitle: '화면 장난감 (esc 로 멈춥니다)',
-    gamesTitle: '놀이',
-    games: ['snake        뱀 게임', 'ttt          틱택토', 'dice [2d6]   주사위', 'coin         동전 던지기', '8ball [질문] 마법의 공', 'rps <손>     가위바위보', 'guess [수]   숫자 맞히기'],
+    guessHit: (tries) => `${tries}번 만에 맞혔습니다. 'guess' 를 치면 새로 시작합니다.`,
+    toysTitle: '장난감 (esc 를 누르면 멈춥니다)',
+    gamesTitle: '게임',
+    games: ['snake        뱀 게임', 'ttt          틱택토', 'dice [2d6]   주사위', 'coin         동전 던지기', '8ball [질문] 마법의 8번 공', 'rps <손>     가위바위보', 'guess [수]   숫자 맞히기'],
     moreTitle: '그 밖에',
-    more: ['tree         폴더 구조', 'colors       지금 테마의 색', 'weather      서울 날씨와 배경', 'secrets      숨은 기능 찾기'],
+    more: ['tree         폴더 구조', 'colors       지금 테마 색', 'weather      서울 날씨와 배경', 'secrets      숨은 기능 찾기'],
   },
   en: {
     diceBad: `Write dice like 2d6. At most ${MAX_DICE} dice of ${MAX_SIDES} sides.`,

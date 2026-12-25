@@ -10,6 +10,8 @@ import Contact from './commands/Contact'
 import Fortune from './commands/Fortune'
 import Lang from './commands/Lang'
 import { themes as themeMap } from '../data/resume'
+import { useLanguage } from '../i18n/useLanguage'
+import { uiStrings } from '../i18n/strings'
 
 const MatrixRain = lazy(() => import('./commands/MatrixRain'))
 const Snake = lazy(() => import('./commands/Snake'))
@@ -93,6 +95,7 @@ function TypedText({ text, color, speed = 18 }) {
 }
 
 function CommandContent({ data, theme, onCommand }) {
+  const { lang } = useLanguage()
   switch (data.type) {
     case 'help': return <Help theme={theme} />
     case 'neofetch': return <Neofetch theme={theme} themeName={data.themeName} onCommand={onCommand} />
@@ -155,7 +158,7 @@ function CommandContent({ data, theme, onCommand }) {
       return (
         <div className="space-y-1">
           {data.items.length === 0 ? (
-            <span className="text-sm" style={{ color: theme.comment }}>No commands in history.</span>
+            <span className="text-sm" style={{ color: theme.comment }}>{uiStrings[lang].history.empty}</span>
           ) : (
             data.items.map((cmd, i) => (
               <div key={i} className="text-sm">
