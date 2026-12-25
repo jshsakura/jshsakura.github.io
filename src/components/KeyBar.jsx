@@ -4,7 +4,7 @@ import { memo, useState } from 'react'
 const KEY_GROUPS = [
   [{ cmd: 'help', isAccent: true }],
   [{ cmd: 'whoami' }, { cmd: 'skills' }, { cmd: 'career' }, { cmd: 'projects' }, { cmd: 'contact' }],
-  [{ cmd: 'neofetch' }, { cmd: 'theme' }, { cmd: 'fortune' }, { cmd: 'matrix' }],
+  [{ cmd: 'neofetch' }, { cmd: 'theme' }, { cmd: 'fortune' }, { cmd: 'matrix' }, { cmd: 'toys' }],
   [{ cmd: 'tab new', label: 'tab +' }, { cmd: 'clear' }],
 ]
 

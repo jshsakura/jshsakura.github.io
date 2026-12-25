@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createSnake, drawRows, step, turn } from '../../data/snake'
+import { LIVE_EVENT, announceLive } from './live'
 
 const TICK_MS = 130
 const KEY_DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 const PAD = [{ dir: 'left', label: '←' }, { dir: 'up', label: '↑' }, { dir: 'down', label: '↓' }, { dir: 'right', label: '→' }]
-// A newer game announces itself with this event, and older ones end.
-const START_EVENT = 'devterminal:snake'
 // A swipe on the board steers too. Shorter drags are taps.
 const SWIPE_MIN_PX = 18
 const swipeDir = (dx, dy) => {
@@ -22,10 +21,10 @@ export default function Snake({ theme }) {
   const isOver = game.isOver
 
   useEffect(() => {
-    window.dispatchEvent(new Event(START_EVENT))
+    announceLive()
     const stop = () => setGame(end)
-    window.addEventListener(START_EVENT, stop)
-    return () => window.removeEventListener(START_EVENT, stop)
+    window.addEventListener(LIVE_EVENT, stop)
+    return () => window.removeEventListener(LIVE_EVENT, stop)
   }, [])
 
   useEffect(() => {
@@ -38,8 +37,7 @@ export default function Snake({ theme }) {
       const dir = KEY_DIRS[e.key]
       if (!dir && e.key !== 'Escape') return
       e.preventDefault()
-      e.stopPropagation()
-      setGame((current) => (dir ? turn(current, dir) : end(current)))
+        setGame((current) => (dir ? turn(current, dir) : end(current)))
     }
     // Capture phase, so the arrows steer the snake and do not walk the prompt's history.
     window.addEventListener('keydown', onDown, true)
@@ -49,14 +47,12 @@ export default function Snake({ theme }) {
     }
   }, [isOver])
 
-  const restart = (e) => {
-    e.stopPropagation()
-    window.dispatchEvent(new Event(START_EVENT))
+  const restart = () => {
+    announceLive()
     setGame(createSnake())
   }
 
-  const steer = (e, dir) => {
-    e.stopPropagation()
+  const steer = (dir) => {
     setGame((current) => turn(current, dir))
   }
 
@@ -76,7 +72,7 @@ export default function Snake({ theme }) {
         {isOver
           ? <button type="button" className="tm-key" onClick={restart}>&gt; again</button>
           : PAD.map(({ dir, label }) => (
-            <button key={dir} type="button" className="tm-key" aria-label={dir} onClick={(e) => steer(e, dir)}>{label}</button>
+            <button key={dir} type="button" className="tm-key" aria-label={dir} onClick={() => steer(dir)}>{label}</button>
           ))}
       </div>
     </div>

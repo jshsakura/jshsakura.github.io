@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test src/data/tabs.test.js src/data/secrets.test.js src/data/snake.test.js src/data/weather.test.js",
+    "test": "node --test src/data/tabs.test.js src/data/secrets.test.js src/data/snake.test.js src/data/weather.test.js src/data/toys/toys.test.js src/data/fun.test.js",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
