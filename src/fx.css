@@ -1,10 +1,44 @@
 /* Hidden-feature effects. They sit over the sheet and never take a click. */
-.fx-snow { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; container-type: size; }
-.fx-snow span { position: absolute; top: -1.5em; color: var(--tm-tab-ink); opacity: 0.55; font-size: 13px; animation: fx-snow-fall linear infinite; }
+.fx-sky { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; container-type: size; }
+.fx-sky span { position: absolute; color: var(--tm-tab-ink); font-size: 13px; }
+
+.fx-sky.is-snow span { top: -1.5em; opacity: 0.55; animation: fx-snow-fall linear infinite; }
 @keyframes fx-snow-fall {
   from { transform: translate(0, 0); }
   50% { transform: translate(14px, 50cqh); }
   to { transform: translate(0, 105cqh); }
+}
+
+.fx-sky.is-rain span, .fx-sky.is-storm span { top: -24px; width: 1px; height: 16px; background: var(--tm-tab-ink); opacity: 0.26; animation: fx-rain-fall linear infinite; }
+.fx-sky.is-storm span { height: 22px; opacity: 0.34; }
+@keyframes fx-rain-fall { from { transform: translate(0, 0) rotate(8deg); } to { transform: translate(-16cqh, 112cqh) rotate(8deg); } }
+/* Lightning is one slow, faint pulse every eleven seconds, never a strobe. */
+.fx-sky.is-storm::after { content: ''; position: absolute; inset: 0; background: var(--tm-tab-ink); opacity: 0; animation: fx-storm 11s ease-out infinite; }
+@keyframes fx-storm { 0%, 90% { opacity: 0; } 93% { opacity: 0.07; } 100% { opacity: 0; } }
+
+.fx-sky.is-stars span { opacity: 0.2; animation: fx-twinkle ease-in-out infinite alternate; }
+@keyframes fx-twinkle { to { opacity: 0.75; } }
+
+.fx-sky.is-fog::before, .fx-sky.is-fog::after {
+  content: ''; position: absolute; left: -50%; width: 200%; height: 42%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--tm-tab-ink) 11%, transparent), transparent);
+  animation: fx-drift 38s ease-in-out infinite alternate;
+}
+.fx-sky.is-fog::before { top: 6%; }
+.fx-sky.is-fog::after { top: 52%; animation-direction: alternate-reverse; animation-duration: 52s; }
+@keyframes fx-drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+.fx-sky.is-cloud::before, .fx-sky.is-cloud::after {
+  content: ''; position: absolute; top: -10%; left: -70%; width: 70%; height: 34%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tm-tab-ink) 13%, transparent), transparent);
+  animation: fx-cloud 80s linear infinite;
+}
+.fx-sky.is-cloud::after { top: 4%; width: 50%; height: 26%; animation-duration: 120s; animation-delay: -50s; }
+@keyframes fx-cloud { to { left: 100%; } }
+
+.fx-sky.is-clear::before {
+  content: ''; position: absolute; top: -34%; right: -18%; width: 72%; aspect-ratio: 1;
+  background: radial-gradient(closest-side, color-mix(in srgb, #f9c74f 15%, transparent), transparent);
 }
 
 .fx-cat { position: absolute; left: -9ch; bottom: 24px; z-index: 3; color: var(--tm-tab-accent); font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; animation: fx-cat-walk 9s linear forwards; }
@@ -25,7 +59,8 @@
 .fx-snake-bar > span { margin-right: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-snow { display: none; }
+  .fx-sky.is-snow, .fx-sky.is-rain, .fx-sky.is-storm { display: none; }
+  .fx-sky span, .fx-sky::before, .fx-sky::after { animation: none; }
   .tm-board.is-shaking { animation: none; }
   .fx-cat { left: 2ch; animation: fx-cat-fade 3s linear forwards; }
   .fx-cat span { animation: none; }

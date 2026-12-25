@@ -46,7 +46,7 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction, 
 
     const foundCount = recordSecret(secretOf(trimmed))
     if (foundCount) setTimeout(() => addOutput('system', unlockLine(foundCount, lang)), UNLOCK_NOTE_MS)
-    if (runSecretCommand(cmd, { lang, addOutput, onEffect })) return
+    if (runSecretCommand(cmd, { args, lang, addOutput, onEffect })) return
 
     switch (cmd) {
       case 'help':

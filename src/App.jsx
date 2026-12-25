@@ -7,7 +7,7 @@ import { TerminalIcon } from './components/icons'
 import usePrefixKeys from './hooks/usePrefixKeys'
 import useFx from './hooks/useFx'
 import useViewport from './hooks/useViewport'
-import { Snow, WalkingCat } from './components/fx'
+import { Sky, WalkingCat } from './components/fx'
 import { recordSecret } from './data/secrets'
 import { themes } from './data/resume'
 import { createTabs, tabsReducer, tabOfSpace, MAX_TABS, SPACES } from './data/tabs'
@@ -124,8 +124,8 @@ function App() {
   const runFx = fx.run
 
   // `herdr` opens a background tab for every workspace that has none, so the agents list fills up at once.
-  const handleEffect = useCallback((name) => {
-    if (name !== 'herd') return runFx(name)
+  const handleEffect = useCallback((name, arg) => {
+    if (name !== 'herd') return runFx(name, arg)
     const missing = SPACES.filter((space) => !tabOfSpace(tabs, space)).slice(0, MAX_TABS - tabCount)
     missing.forEach((space) => dispatch({ type: 'add', boot: space.cmd, isBackground: true }))
     return missing.length
@@ -211,7 +211,7 @@ function App() {
             </div>
             <HintLine tabs={tabs} isArmed={isArmed} onAction={handleAction} />
           </div>
-          {fx.isSnowing && <Snow />}
+          {fx.sky && <Sky kind={fx.sky} />}
           {fx.catRun > 0 && <WalkingCat key={fx.catRun} onDone={fx.endCat} />}
         </div>
         <KeyBar onCommand={runInActive} />

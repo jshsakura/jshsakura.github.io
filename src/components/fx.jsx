@@ -1,20 +1,25 @@
 import { memo } from 'react'
 
-const FLAKE_COUNT = 26
-// Fixed pseudo-random spread, so the flakes do not jump when the window re-renders.
-const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, index) => ({
-  left: `${(index * 37) % 100}%`,
-  duration: `${7 + ((index * 13) % 7)}s`,
-  delay: `${-((index * 17) % 100) / 10}s`,
+// Fixed pseudo-random spread, so the pieces do not jump when the window re-renders.
+const spread = (count, make) => Array.from({ length: count }, (_, index) => make(index))
+const FLAKES = spread(26, (index) => ({
   char: index % 3 === 0 ? '*' : '·',
+  style: { left: `${(index * 37) % 100}%`, animationDuration: `${7 + ((index * 13) % 7)}s`, animationDelay: `${-((index * 17) % 100) / 10}s` },
 }))
+const DROPS = spread(44, (index) => ({
+  style: { left: `${(index * 29) % 108}%`, animationDuration: `${0.7 + ((index * 7) % 5) / 10}s`, animationDelay: `${-((index * 11) % 20) / 10}s` },
+}))
+const STARS = spread(34, (index) => ({
+  char: index % 5 === 0 ? '+' : '·',
+  style: { left: `${(index * 41) % 100}%`, top: `${(index * 23) % 92}%`, animationDuration: `${3 + ((index * 7) % 4)}s`, animationDelay: `${-((index * 13) % 30) / 10}s` },
+}))
+const PIECES = { snow: FLAKES, rain: DROPS, storm: DROPS, stars: STARS }
 
-export const Snow = memo(function Snow() {
+// The sky over the sheet: snow, rain, storm, stars, fog, cloud or a clear day. It never takes a click.
+export const Sky = memo(function Sky({ kind }) {
   return (
-    <div className="fx-snow" aria-hidden="true">
-      {FLAKES.map((flake, index) => (
-        <span key={index} style={{ left: flake.left, animationDuration: flake.duration, animationDelay: flake.delay }}>{flake.char}</span>
-      ))}
+    <div className={`fx-sky is-${kind}`} aria-hidden="true">
+      {(PIECES[kind] ?? []).map((piece, index) => <span key={index} style={piece.style}>{piece.char}</span>)}
     </div>
   )
 })
