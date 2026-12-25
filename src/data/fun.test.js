@@ -56,6 +56,7 @@ test('rock paper scissors is judged the usual way', () => {
   assert.equal(rpsVerdict('rock', 'paper'), 'lose')
   assert.equal(rpsVerdict('paper', 'paper'), 'draw')
   assert.ok(runTextToy('rps', '가위', { lang: 'ko', rand: always(0.5) }).text.includes('이겼습니다'))
+  assert.ok(runTextToy('rps', 'rock', { lang: 'ko', rand: always(0.5) }).text.includes('나: 바위  터미널: 보'))
   assert.equal(runTextToy('rps', 'lizard', { lang: 'en' }).type, 'error')
 })
 

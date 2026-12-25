@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOYS } from '../../data/toys/index'
 import { LIVE_EVENT, announceLive } from './live'
+import { useLanguage } from '../../i18n/useLanguage'
+import { uiStrings } from '../../i18n/strings'
 
 const MIN_COLS = 28
 const MAX_COLS = 76
@@ -11,6 +13,7 @@ const env = () => ({ rand: Math.random, now: Date.now() })
 
 // Runs one text screen: it measures how many characters fit, then steps and redraws the toy until it ends or is stopped.
 export default function ToyScreen({ name, theme }) {
+  const play = uiStrings[useLanguage().lang].play
   const toy = TOYS[name]
   const rootRef = useRef(null)
   const probeRef = useRef(null)
@@ -69,8 +72,8 @@ export default function ToyScreen({ name, theme }) {
       <div className="fx-screen-bar" style={{ color: theme.comment }}>
         <span>{isRunning ? `${name} · esc` : name}</span>
         {isRunning
-          ? <button type="button" className="tm-key" onClick={(e) => press(e, () => setRun((current) => ({ ...current, isOver: true })))}>stop</button>
-          : <button type="button" className="tm-key" onClick={(e) => press(e, start)}>&gt; again</button>}
+          ? <button type="button" className="tm-key" onClick={(e) => press(e, () => setRun((current) => ({ ...current, isOver: true })))}>{play.stop}</button>
+          : <button type="button" className="tm-key" onClick={(e) => press(e, start)}>&gt; {play.again}</button>}
       </div>
     </div>
   )

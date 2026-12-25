@@ -1,18 +1,21 @@
 import { foundSecrets, formatSecrets } from './secrets.js'
-import { SKY_MODES } from './weather.js'
+import { SKY_MODES, skyOf } from './weather.js'
+
+const SKY_KO = { clear: '맑음', stars: '맑은 밤', cloud: '흐림', fog: '안개', rain: '비', storm: '뇌우', snow: '눈' }
+const skyKo = (name) => SKY_KO[name] ?? name
 
 const TEXT = {
   ko: {
-    snowOn: "눈이 내립니다. 'snow' 를 다시 입력하면 그칩니다.",
+    snowOn: "눈이 옵니다. 'snow' 를 한 번 더 치면 그칩니다.",
     snowOff: '눈이 그쳤습니다.',
-    herd: (count) => `에이전트 ${count}개를 풀어 놓았습니다. 왼쪽 agents 목록을 보세요.`,
-    herdNone: '구역마다 이미 에이전트가 있거나 탭이 가득 찼습니다.',
-    snake: '방향키로 움직이고 esc 로 그만둡니다.',
-    weatherNow: (weather) => `서울: ${weather.description}${weather.tempC === null ? '' : `, ${weather.tempC}°C`}`,
-    weatherNone: '서울 날씨를 받아 오지 못했습니다.',
-    sky: (sky, mode) => `배경: ${sky ?? '없음'} (${mode})`,
+    herd: (count) => `에이전트 ${count}개를 풀었습니다. 왼쪽 agents 목록에 떴습니다.`,
+    herdNone: '에이전트가 이미 다 나와 있거나 탭이 꽉 찼습니다.',
+    snake: '방향키로 움직이고 esc 로 끝냅니다.',
+    weatherNow: (weather) => `서울 날씨: ${skyKo(skyOf(weather.description)) ?? weather.description}${weather.tempC === null ? '' : `, ${weather.tempC}°C`}`,
+    weatherNone: '서울 날씨를 가져오지 못했습니다.',
+    sky: (sky, mode) => `배경: ${sky ? skyKo(sky) : '없음'} (${mode === 'auto' ? '날씨 따라' : mode === 'off' ? '끔' : '직접 고름'})`,
     weatherUsage: `사용법: weather [${SKY_MODES.join('|')}]`,
-    weatherBad: (arg) => `'${arg}' 은 모르는 하늘입니다.`,
+    weatherBad: (arg) => `'${arg}' 같은 하늘은 없습니다.`,
   },
   en: {
     snowOn: "Let it snow. Type 'snow' again to stop it.",

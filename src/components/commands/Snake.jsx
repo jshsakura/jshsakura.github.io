@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createSnake, drawRows, step, turn } from '../../data/snake'
 import { LIVE_EVENT, announceLive } from './live'
+import { useLanguage } from '../../i18n/useLanguage'
+import { uiStrings } from '../../i18n/strings'
 
 const TICK_MS = 130
 const KEY_DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
@@ -15,6 +17,7 @@ const swipeDir = (dx, dy) => {
 const end = (game) => (game.isOver ? game : { ...game, isOver: true })
 
 export default function Snake({ theme }) {
+  const play = uiStrings[useLanguage().lang].play
   const [game, setGame] = useState(() => createSnake())
   const rootRef = useRef(null)
   const swipeFrom = useRef(null)
@@ -70,7 +73,7 @@ export default function Snake({ theme }) {
       <div className="fx-snake-bar" style={{ color: theme.comment }}>
         <span style={{ color: isOver ? theme.error : theme.fg }}>{isOver ? `game over · score ${game.score}` : `score ${game.score}`}</span>
         {isOver
-          ? <button type="button" className="tm-key" onClick={restart}>&gt; again</button>
+          ? <button type="button" className="tm-key" onClick={restart}>&gt; {play.again}</button>
           : PAD.map(({ dir, label }) => (
             <button key={dir} type="button" className="tm-key" aria-label={dir} onClick={() => steer(dir)}>{label}</button>
           ))}
