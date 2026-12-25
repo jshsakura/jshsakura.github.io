@@ -223,7 +223,7 @@ function App() {
           {fx.sky && <Sky kind={fx.sky} />}
           {fx.catRun > 0 && <WalkingCat key={fx.catRun} onDone={fx.endCat} />}
         </div>
-        <KeyBar onCommand={runInActive} />
+        <KeyBar onCommand={runInActive} isSideOn={isSideOn} />
       </div>
 
       {isResumeOpen && (
