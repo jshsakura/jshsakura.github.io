@@ -39,6 +39,10 @@ export const uiStrings = {
     },
     skills: {
       title: '기술 스택 & 전문 분야',
+      summary: (years, count) => `${years} · 프로젝트 ${count}건 · 색을 채운 항목이 주력입니다.`,
+    },
+    resume: {
+      opened: '인쇄용 이력서를 열었습니다. esc 로 닫습니다.',
     },
     career: {
       title: (years) => `커리어 타임라인 (${years})`,
@@ -90,6 +94,10 @@ export const uiStrings = {
     },
     skills: {
       title: 'Tech Stack & Expertise',
+      summary: (years, count) => `${years} · ${count} projects · the filled item is the main stack.`,
+    },
+    resume: {
+      opened: 'Opened the printable resume. Press esc to close it.',
     },
     career: {
       title: (years) => `Career Timeline (${years})`,

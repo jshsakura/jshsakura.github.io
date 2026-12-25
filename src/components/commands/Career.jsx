@@ -1,5 +1,6 @@
 import { resumeData } from '../../data/resume'
 import { getTechColor } from '../../data/techColors'
+import { careerYears, formatSpan, formatYears, newestFirst, spanMonths } from '../../data/career'
 import { useLanguage } from '../../i18n/useLanguage'
 import { uiStrings } from '../../i18n/strings'
 
@@ -26,7 +27,7 @@ export default function Career({ theme }) {
   return (
     <div>
       <div className="text-base font-semibold mb-5" style={{ color: theme.accent }}>
-        {strings.title(resumeData.totalExperience)}
+        {strings.title(formatYears(careerYears(resumeData.experience), lang))}
       </div>
 
       <div className="space-y-6">
@@ -44,20 +45,17 @@ export default function Career({ theme }) {
                 {exp.company === 'Freelancer' ? strings.freelancerLabel : exp.company}
               </div>
               <div className="text-xs sm:text-sm" style={{ color: theme.comment }}>
-                {exp.period} · {exp.duration}
+                {exp.period} · {formatSpan(spanMonths(exp.period), lang)}
               </div>
             </div>
 
+            {exp.summary && (
+              <div className="text-xs sm:text-sm mb-4" style={{ color: theme.fg }}>{exp.summary[lang]}</div>
+            )}
+
             {/* Projects timeline */}
             <div className="space-y-0 ml-1">
-              {[...exp.projects].sort((a, b) => {
-                const parseDate = (s) => {
-                  if (!s) return 0
-                  const [y, m] = s.split('.')
-                  return parseInt(y) * 100 + parseInt(m)
-                }
-                return parseDate(b.period?.split(' ~ ')[0]) - parseDate(a.period?.split(' ~ ')[0])
-              }).map((proj, i, arr) => {
+              {newestFirst(exp.projects).map((proj, i, arr) => {
                 const isLast = i === arr.length - 1
                 const isFirst = expIdx === 0 && i === 0
 

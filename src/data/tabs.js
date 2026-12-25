@@ -15,7 +15,7 @@ export const SPACES = [
 
 const TITLE_MAX = 14
 // Housekeeping commands say nothing about what the tab is showing, so they leave the title alone.
-const UNTITLED_COMMANDS = ['tab', 'clear', 'cls']
+const UNTITLED_COMMANDS = ['tab', 'clear', 'cls', 'resume', 'cv', 'print', 'pdf']
 // How long a tab looks busy after a command. Scripted sequences take as long as their script.
 const WORK_MS_DEFAULT = 900
 const WORK_MS = { claude: 7000, opencode: 7000, gemini: 7000, exit: 4200, hack: 4000, matrix: 4000, sheepcat: 9000, ssh: 2200, wget: 2200, curl: 2200, nmap: 1800, traceroute: 1300 }

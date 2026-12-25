@@ -3,7 +3,7 @@ import { memo, useState } from 'react'
 // Quick keys under the terminal. Each group is a row of related commands.
 const KEY_GROUPS = [
   [{ cmd: 'help', isAccent: true }],
-  [{ cmd: 'whoami' }, { cmd: 'skills' }, { cmd: 'career' }, { cmd: 'projects' }, { cmd: 'contact' }],
+  [{ cmd: 'whoami' }, { cmd: 'skills' }, { cmd: 'career' }, { cmd: 'projects' }, { cmd: 'contact' }, { cmd: 'resume' }],
   [{ cmd: 'neofetch' }, { cmd: 'theme' }, { cmd: 'fortune' }, { cmd: 'matrix' }, { cmd: 'toys' }],
   [{ cmd: 'tab new', label: 'tab +' }, { cmd: 'clear' }],
 ]
