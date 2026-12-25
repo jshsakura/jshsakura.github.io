@@ -84,10 +84,6 @@ export const experience = [
     company: 'C-node',
     period: '2014.10 ~ 2020.04',
     role: 'Developer',
-    summary: {
-      ko: '대부분의 프로젝트에서 공통 개발을 맡았습니다.',
-      en: 'Handled the common, shared-layer development on most projects.',
-    },
     projects: [
       {
         name: {
