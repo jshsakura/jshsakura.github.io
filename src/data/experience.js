@@ -176,8 +176,8 @@ export const experience = [
         },
         period: '2019.04 ~ 2019.09',
         description: {
-          ko: '웹스퀘어4 기반 UI, Java Spring + Oracle 백엔드 공통 구현 및 D&B DUNS 연동 개발',
-          en: 'Implemented a WebSquare 4 UI with a common Java Spring + Oracle backend, and integrated D&B DUNS lookup',
+          ko: '웹스퀘어4 기반 UI와 Java Spring + Oracle 백엔드 구현, D&B DUNS 연동 개발',
+          en: 'Implemented a WebSquare 4 UI with a Java Spring + Oracle backend, and integrated D&B DUNS lookup',
         },
         tech: ['Java', 'Spring', 'Oracle', 'WebSquare'],
       },
