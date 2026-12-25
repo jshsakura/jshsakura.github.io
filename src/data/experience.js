@@ -4,7 +4,6 @@ export const experience = [
   {
     company: 'Freelancer',
     period: '2020.07 ~ Present',
-    duration: '5+ years',
     role: 'Freelance Developer',
     projects: [
       {
@@ -84,7 +83,6 @@ export const experience = [
   {
     company: 'C-node',
     period: '2014.10 ~ 2020.04',
-    duration: '5y 7m',
     role: 'Developer',
     projects: [
       {
@@ -210,5 +208,3 @@ export const experience = [
     ],
   },
 ]
-
-export const totalExperience = '11+ years'

@@ -2,6 +2,7 @@
 @import "./chrome.css";
 @import "./tui.css";
 @import "./fx.css";
+@import "./resume.css";
 
 /* One cell size, like a real terminal: body text, prompt, sidebar and hint line are all 13px. */
 @theme {

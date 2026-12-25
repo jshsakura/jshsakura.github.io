@@ -8,6 +8,7 @@ export const commands = [
   { cmd: 'career', desc: { ko: '경력 타임라인', en: 'Work experience timeline' } },
   { cmd: 'projects', desc: { ko: 'GitHub 공개 프로젝트 (별칭: portfolio)', en: 'Open-source projects from GitHub (alias: portfolio)' } },
   { cmd: 'contact', desc: { ko: '연락처', en: 'How to reach me' } },
+  { cmd: 'resume', desc: { ko: '인쇄용 이력서 보기 (PDF 로 저장 가능)', en: 'The resume as a printable page (save it as a PDF)' } },
   { cmd: 'neofetch', desc: { ko: '시스템 정보 (개발자 스타일)', en: 'System info (developer style)' } },
   { cmd: 'theme [name]', desc: { ko: '터미널 테마 변경 ("theme" 입력 시 전체 19개 테마 보기)', en: 'Change terminal theme (type "theme" to see all 19 themes)' } },
   { cmd: 'lang [ko|en]', desc: { ko: '언어 변경', en: 'Switch language / 언어 변경' } },

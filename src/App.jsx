@@ -1,4 +1,4 @@
-import { useState, useReducer, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useReducer, useRef, useCallback, useEffect, useMemo, lazy, Suspense } from 'react'
 import Terminal from './components/Terminal'
 import WindowStrip from './components/WindowStrip'
 import KeyBar from './components/KeyBar'
@@ -11,6 +11,8 @@ import { Sky, WalkingCat } from './components/fx'
 import { recordSecret } from './data/secrets'
 import { themes } from './data/resume'
 import { createTabs, tabsReducer, tabOfSpace, MAX_TABS, SPACES } from './data/tabs'
+
+const ResumeSheet = lazy(() => import('./components/ResumeSheet'))
 
 const TAB_STEP = { next: 1, prev: -1 }
 const WIDE_SCREEN_PX = 640
@@ -64,6 +66,7 @@ function App() {
   const [themeName, setThemeName] = useState(initialThemeName)
   const [previewName, setPreviewName] = useState(null)
   const [isSheetOpen, setSheetOpen] = useState(false)
+  const [isResumeOpen, setResumeOpen] = useState(false)
   const [isSideOn, setSideOn] = useState(hasRoomForSide)
   const [windowState, setWindowState] = useState('normal')
   const [{ tabs, activeId }, dispatch] = useReducer(tabsReducer, undefined, createTabs)
@@ -125,6 +128,10 @@ function App() {
 
   // `herdr` opens a background tab for every workspace that has none, so the agents list fills up at once.
   const handleEffect = useCallback((name, arg) => {
+    if (name === 'resume') {
+      setResumeOpen(true)
+      return true
+    }
     if (name !== 'herd') return runFx(name, arg)
     const missing = SPACES.filter((space) => !tabOfSpace(tabs, space)).slice(0, MAX_TABS - tabCount)
     missing.forEach((space) => dispatch({ type: 'add', boot: space.cmd, isBackground: true }))
@@ -160,6 +167,8 @@ function App() {
     setSheetOpen(false)
   }, [])
 
+  const handleResumeClose = useCallback(() => setResumeOpen(false), [])
+
   if (windowState === 'closed') {
     return <EndedView style={chromeVars} onOpen={handleRestart} />
   }
@@ -193,7 +202,7 @@ function App() {
                     <Terminal
                       tabId={tab.id}
                       boot={tab.boot}
-                      isActive={tab.id === activeId && !isSheetOpen}
+                      isActive={tab.id === activeId && !isSheetOpen && !isResumeOpen}
                       isFirst={tab.id === firstTabId}
                       theme={theme}
                       themeName={themeName}
@@ -216,6 +225,12 @@ function App() {
         </div>
         <KeyBar onCommand={runInActive} />
       </div>
+
+      {isResumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeSheet onClose={handleResumeClose} />
+        </Suspense>
+      )}
 
       {isMinimized && <DockBar onRestore={() => setWindowState('normal')} />}
 

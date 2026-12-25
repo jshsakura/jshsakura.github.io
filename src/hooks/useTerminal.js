@@ -7,7 +7,7 @@ import { runSecretCommand, SECRET_COMMANDS } from '../data/secretCommands'
 import { runToyCommand, FUN_COMMANDS } from '../data/toyCommands'
 
 const VISIBLE_COMMANDS = commandList.map(c => c.cmd.split(' ')[0])
-const HIDDEN_COMMANDS = ['portfolio', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini', ...SECRET_COMMANDS, ...FUN_COMMANDS]
+const HIDDEN_COMMANDS = ['portfolio', 'cv', 'print', 'pdf', 'ls', 'll', 'la', 'cd', 'cat', 'pwd', 'rm', 'sudo', 'exit', 'ping', 'cowsay', 'vim', 'nano', 'vi', 'whois', 'man', 'echo', 'mkdir', 'touch', 'mv', 'cp', 'ssh', 'wget', 'curl', 'matrix', 'hack', 'fortune', 'sl', 'top', 'htop', 'git', 'docker', 'python', 'node', 'brew', 'apt', 'apt-get', 'uname', 'hostname', 'ifconfig', 'traceroute', 'who', 'w', 'cal', 'uptime', 'free', 'yes', 'grep', 'awk', 'sed', 'chmod', 'chown', 'nmap', 'telnet', 'make', 'hello', 'hi', '42', 'flip', 'lolcat', 'screenfetch', 'figlet', 'id', 'env', 'which', 'type', 'file', 'head', 'tail', 'less', 'more', 'df', 'du', 'ps', 'kill', 'jobs', 'bg', 'fg', 'export', 'alias', 'source', 'bash', 'sh', 'zsh', 'cls', 'claude', 'opencode', 'gemini', ...SECRET_COMMANDS, ...FUN_COMMANDS]
 const TAB_ACTIONS = ['new', 'close', 'next', 'prev']
 const ALL_COMMANDS = [...new Set([...VISIBLE_COMMANDS, ...HIDDEN_COMMANDS])]
 
@@ -145,6 +145,14 @@ export default function useTerminal({ theme, setThemeName, themes, onTabAction, 
           type: 'history',
           items: historyList,
         })
+        break
+
+      case 'resume':
+      case 'cv':
+      case 'print':
+      case 'pdf':
+        onEffect?.('resume')
+        addOutput('system', uiStrings[lang].resume.opened)
         break
 
       case 'date':
