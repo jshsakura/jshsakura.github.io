@@ -20,7 +20,7 @@
   40%, 60% { transform: translate(7px, -1px); }
 }
 
-.fx-snake pre { margin: 0; font: inherit; font-size: 13px; line-height: 1.15; }
+.fx-snake pre { display: inline-block; touch-action: none; margin: 0; font: inherit; font-size: 13px; line-height: 1.15; }
 .fx-snake-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
 .fx-snake-bar > span { margin-right: 6px; }
 
@@ -30,4 +30,9 @@
   .fx-cat { left: 2ch; animation: fx-cat-fade 3s linear forwards; }
   .fx-cat span { animation: none; }
   @keyframes fx-cat-fade { 80% { opacity: 1; } to { opacity: 0; } }
+}
+
+@media (pointer: coarse) {
+  .fx-snake-bar { flex-wrap: wrap; }
+  .fx-snake-bar .tm-key { height: 44px; min-width: 48px; font-size: 18px; }
 }

@@ -6,11 +6,19 @@ const KEY_DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRig
 const PAD = [{ dir: 'left', label: '←' }, { dir: 'up', label: '↑' }, { dir: 'down', label: '↓' }, { dir: 'right', label: '→' }]
 // A newer game announces itself with this event, and older ones end.
 const START_EVENT = 'devterminal:snake'
+// A swipe on the board steers too. Shorter drags are taps.
+const SWIPE_MIN_PX = 18
+const swipeDir = (dx, dy) => {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN_PX) return null
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left'
+  return dy > 0 ? 'down' : 'up'
+}
 const end = (game) => (game.isOver ? game : { ...game, isOver: true })
 
 export default function Snake({ theme }) {
   const [game, setGame] = useState(() => createSnake())
   const rootRef = useRef(null)
+  const swipeFrom = useRef(null)
   const isOver = game.isOver
 
   useEffect(() => {
@@ -52,9 +60,17 @@ export default function Snake({ theme }) {
     setGame((current) => turn(current, dir))
   }
 
+  const startSwipe = (e) => { swipeFrom.current = { x: e.clientX, y: e.clientY } }
+  const endSwipe = (e) => {
+    const from = swipeFrom.current
+    swipeFrom.current = null
+    const dir = from && swipeDir(e.clientX - from.x, e.clientY - from.y)
+    if (dir) setGame((current) => turn(current, dir))
+  }
+
   return (
     <div ref={rootRef} className="fx-snake">
-      <pre style={{ color: isOver ? theme.comment : theme.prompt }}>{drawRows(game).join('\n')}</pre>
+      <pre style={{ color: isOver ? theme.comment : theme.prompt }} onPointerDown={startSwipe} onPointerUp={endSwipe}>{drawRows(game).join('\n')}</pre>
       <div className="fx-snake-bar" style={{ color: theme.comment }}>
         <span style={{ color: isOver ? theme.error : theme.fg }}>{isOver ? `game over · score ${game.score}` : `score ${game.score}`}</span>
         {isOver

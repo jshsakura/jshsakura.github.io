@@ -6,6 +6,7 @@ import { Sidebar, PaneTabs, HintLine } from './components/tui'
 import { TerminalIcon } from './components/icons'
 import usePrefixKeys from './hooks/usePrefixKeys'
 import useFx from './hooks/useFx'
+import useViewport from './hooks/useViewport'
 import { Snow, WalkingCat } from './components/fx'
 import { recordSecret } from './data/secrets'
 import { themes } from './data/resume'
@@ -13,12 +14,15 @@ import { createTabs, tabsReducer, tabOfSpace, MAX_TABS, SPACES } from './data/ta
 
 const TAB_STEP = { next: 1, prev: -1 }
 const WIDE_SCREEN_PX = 640
+const TALL_SCREEN_PX = 480
 const THEME_NAMES = Object.keys(themes)
 
 // Catppuccin, like the terminal this window is modelled on: Mocha on a dark device, Latte on a light one.
 const initialThemeName = () => (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'latte' : 'mocha')
-// The sidebar sits beside the pane on wide screens and starts folded away on a phone.
+// The sidebar sits beside the pane on wide screens and folds away on a phone.
 const isWideScreen = () => window.innerWidth >= WIDE_SCREEN_PX
+// A phone held sideways is wide but short, so it also starts with the sidebar folded.
+const hasRoomForSide = () => isWideScreen() && window.innerHeight >= TALL_SCREEN_PX
 
 // Chrome colours for the window frame, taken from the terminal theme.
 const chromeVarsOf = (theme) => ({
@@ -60,7 +64,7 @@ function App() {
   const [themeName, setThemeName] = useState(initialThemeName)
   const [previewName, setPreviewName] = useState(null)
   const [isSheetOpen, setSheetOpen] = useState(false)
-  const [isSideOn, setSideOn] = useState(isWideScreen)
+  const [isSideOn, setSideOn] = useState(hasRoomForSide)
   const [windowState, setWindowState] = useState('normal')
   const [{ tabs, activeId }, dispatch] = useReducer(tabsReducer, undefined, createTabs)
   const runners = useRef(new Map())
@@ -68,6 +72,7 @@ function App() {
   const theme = themes[previewName] || themes[themeName] || themes.default
   const chromeVars = useMemo(() => chromeVarsOf(theme), [theme])
   useBrowserChrome(theme.headerBg)
+  useViewport()
 
   const tabCount = tabs.length
   const canAdd = tabCount < MAX_TABS

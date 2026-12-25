@@ -69,9 +69,24 @@
 
 /* Narrow screens: the sidebar opens over the pane instead of beside it. */
 @media (max-width: 639px) {
-  .tui-side { position: absolute; z-index: 20; top: 0; bottom: 22px; left: 0; background: var(--tm-tab-on); box-shadow: 4px 0 10px rgba(0, 0, 0, 0.25); }
+  .tui-side { position: absolute; z-index: 20; top: 0; bottom: 24px; left: 0; max-width: 82%; background: var(--tm-tab-on); box-shadow: 4px 0 10px rgba(0, 0, 0, 0.25); }
   .tui-hint-keys .is-wide-only { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tui-side, .tui-tab, .tui-glyph.is-working { animation: none; }
 }
+
+/* Touch screens: rows and tabs tall enough for a finger. */
+@media (pointer: coarse) {
+  .tui-tabs { height: 34px; }
+  .tui-tab { padding: 0 1.5ch; }
+  .tui-tab-x { padding: 6px 6px; margin-right: -6px; }
+  .tui-row { padding-top: 7px; padding-bottom: 7px; }
+  .tui-side-foot button { padding: 10px 1ch; }
+}
+/* A phone has no ctrl key: the hint line keeps the session name and the agent counts. */
+@media (pointer: coarse) and (max-width: 639px) {
+  .tui-hint-keys { visibility: hidden; }
+}
+/* Very wide windows: the sidebar may breathe a little. */
+@media (min-width: 1440px) { .tui-side { width: 30ch; } }
